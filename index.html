@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Llamadas Yenny — DR Company</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F4E79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Llamadas">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<script src="config.js"></script>
+<style>
+  /* Misma estética que la app de Google Voice: todo grande, una mano, una persona a la vez. */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       background:#EEF1F4;color:#15202B;padding-bottom:120px}
+  .wrap{max-width:560px;margin:0 auto;padding:12px}
+  .barra{position:sticky;top:0;z-index:20;background:#1F4E79;color:#fff;
+         padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+  .barra b{font-size:19px}
+  .barra small{opacity:.85;font-size:14px}
+  .lupa{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:9px;
+        padding:8px 12px;font-size:14px;font-weight:700;margin-left:8px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .nombre{font-size:29px;font-weight:700;line-height:1.15;margin:0 0 4px}
+  .donde{color:#5B6B7B;font-size:16px}
+  .chips span{display:inline-block;padding:5px 12px;border-radius:20px;font-size:14px;font-weight:700;margin:10px 6px 0 0}
+  .alta{background:#2E7D32;color:#fff}.media{background:#B7E1B9;color:#1B5E20}
+  .gris1{background:#E4EAEF;color:#31404E}.cumple{background:#FCE4EC;color:#880E4F}
+  .toca{background:#EDE7F6;border-left:6px solid #6A1B9A;padding:12px 14px;border-radius:10px;font-size:17px;font-weight:700;color:#4A148C;margin-bottom:12px}
+  .numero{font-size:26px;font-weight:700;letter-spacing:.02em;text-align:center;margin:14px 0 4px;color:#15202B}
+  .llamar{display:block;width:100%;background:#1B9E4B;color:#fff;text-align:center;border:0;
+          font-size:22px;font-weight:700;padding:20px;border-radius:14px;margin:8px 0}
+  .llamar:active{background:#157A3A}
+  .sec{display:inline-block;color:#1F4E79;background:#fff;font-size:16px;border:1.5px solid #C6D3DE;
+       border-radius:10px;padding:10px 14px;margin:4px 6px 0 0}
+  .rot{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6B7B;margin:0 0 6px}
+  .porque{font-size:17px;color:#31404E}
+  .lee{background:#E8F5E9;border-left:6px solid #2E7D32;padding:14px;border-radius:10px;font-size:21px;line-height:1.4;font-weight:600}
+  .lee .prod{display:block;font-size:14px;font-weight:700;color:#2E7D32;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+  details{border-radius:12px;margin-bottom:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  details summary{padding:15px 16px;font-weight:700;cursor:pointer;list-style:none;font-size:16px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"  ▾";color:#8496A6}
+  details[open] summary::after{content:"  ▴"}
+  details .cuerpo{padding:0 16px 16px;font-size:16px;color:#31404E;white-space:pre-wrap}
+  .rojo summary{background:#FFEBEE;color:#8E0000}
+  .gris summary{background:#F1F4F7}
+  .rot2{font-size:15px;font-weight:700;margin:16px 0 8px}
+  .ops{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .op{padding:16px 10px;border:2px solid #C6D3DE;background:#fff;border-radius:12px;font-size:16px;font-weight:600;text-align:center;cursor:pointer;color:#31404E}
+  .op.on{background:#1F4E79;border-color:#1F4E79;color:#fff}
+  .op.si{grid-column:1/-1;border-color:#1B9E4B;color:#127035}
+  .op.si.on{background:#1B9E4B;border-color:#1B9E4B;color:#fff}
+  .rap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rap .op{padding:13px 8px;font-size:16px}
+  .rap .op.on{background:#6A1B9A;border-color:#6A1B9A;color:#fff}
+  label{display:block;font-size:15px;font-weight:600;margin:14px 0 5px}
+  textarea,input,select{width:100%;font:17px inherit;padding:14px;border:2px solid #C6D3DE;border-radius:11px;background:#fff;color:#15202B}
+  textarea{min-height:110px;resize:vertical}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .oculto{display:none}
+  .zona-cita{background:#F1F8F2;border:2px solid #B7E1B9;border-radius:12px;padding:14px;margin-top:12px}
+  .zona-vol{background:#F6F1FA;border:2px solid #D9C4E8;border-radius:12px;padding:14px;margin-top:12px}
+  .zona-cum{background:#FFF5F8;border:2px solid #F8BBD0;border-radius:12px;padding:14px;margin-top:14px}
+  .fechaLista{margin-top:10px;font-weight:700;color:#4A148C}
+  .aviso{background:#FFF3CD;border-left:5px solid #E0A800;padding:11px 13px;border-radius:8px;font-size:15px;margin-top:10px}
+  .yahecho{background:#FFF3CD;border-left:5px solid #E0A800;padding:11px 13px;border-radius:8px;font-size:15px;margin-bottom:12px;font-weight:600}
+  .pie{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:11px 12px;box-shadow:0 -2px 12px rgba(0,0,0,.14);display:flex;gap:10px;max-width:560px;margin:0 auto}
+  .btn{flex:1;padding:18px;border:0;border-radius:13px;font-size:18px;font-weight:700;color:#fff}
+  .guardar{background:#1B9E4B}.guardar:disabled{background:#A8B6C2}
+  .mover{flex:0 0 58px;background:#fff;color:#31404E;border:2px solid #C6D3DE;font-size:20px}
+  .mover:disabled{color:#C6D3DE;border-color:#E4EAEF}
+  .panel{position:sticky;top:53px;z-index:19;background:#fff;padding:12px;border-bottom:2px solid #C6D3DE}
+  .panel input{margin-bottom:8px}
+  .cerrarB{width:100%;padding:12px;border:2px solid #C6D3DE;background:#fff;border-radius:10px;font-size:15px;font-weight:600;color:#5B6B7B;margin-top:6px}
+  .okB{width:100%;padding:13px;border:0;background:#1F4E79;color:#fff;border-radius:10px;font-size:16px;font-weight:700}
+  .rB{padding:13px;border-bottom:1px solid #E4EAEF;cursor:pointer;font-size:16px}
+  .rB b{display:block}.rB small{color:#5B6B7B}
+  .centro{text-align:center;padding:60px 24px;color:#5B6B7B}.centro h2{color:#15202B}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#15202B;color:#fff;padding:13px 20px;border-radius:11px;font-size:16px;z-index:60;max-width:88%;text-align:center}
+.op.rojo{border-color:#B3261E;color:#B3261E}.op.rojo.on{background:#B3261E;border-color:#B3261E;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="barra">
+  <b id="pos">Cargando…</b>
+  <span><small id="quedan"></small><button class="lupa" onclick="verPanel('correo')">Mi correo</button><button class="lupa" onclick="verPanel('buscador')">Buscar</button></span>
+</div>
+
+<div class="panel oculto" id="buscador">
+  <input id="qBuscar" placeholder="Nombre o últimos dígitos del teléfono" oninput="buscar()" autocomplete="off">
+  <div id="resultados"></div>
+  <button class="cerrarB" onclick="verPanel('buscador')">Cerrar</button>
+</div>
+
+<div class="panel oculto" id="correo">
+  <label style="margin-top:0">Tu correo (Gmail) — ahí te llegan los recordatorios de "Volver a llamar"</label>
+  <input id="miCorreo" type="email" placeholder="tucorreo@gmail.com" autocomplete="email">
+  <button class="okB" onclick="guardarCorreo()">Guardar mi correo</button>
+  <button class="cerrarB" onclick="verPanel('correo')">Cerrar</button>
+</div>
+
+<div class="wrap" id="app"><div class="centro"><h2>Cargando la lista…</h2></div></div>
+
+<div class="pie oculto" id="pie">
+  <button class="btn mover" id="bAtras" onclick="mover(-1)">◀</button>
+  <button class="btn guardar" id="bGuardar" onclick="guardar()">Guardar</button>
+  <button class="btn mover" id="bAdel" onclick="mover(1)">▶</button>
+</div>
+
+<script>
+/* ===== Conexión con el servidor (Google Apps Script como API, igual que garantias.drcc.online) =====
+ * La clave llega en el link (?k=...) y se guarda en este teléfono para no volver a pedirla.
+ * El link se queda con ?k= a propósito: así "Agregar a inicio" en el iPhone guarda la clave
+ * (en iPhone, la app de la pantalla de inicio no comparte memoria con Safari). */
+var API_URL = window.YENNY_API_URL || '';
+var EASIFY_URL = window.EASIFY_URL || '';
+var CLAVE = (function(){
+  var k = '';
+  try { k = new URLSearchParams(location.search).get('k') || ''; } catch(e) {}
+  try {
+    if (k) localStorage.setItem('yenny_k', k);
+    else {
+      k = localStorage.getItem('yenny_k') || '';
+      if (k && history.replaceState) history.replaceState(null, '', location.pathname + '?k=' + encodeURIComponent(k));
+    }
+  } catch(e) {}
+  return k;
+})();
+
+/** Llama al servidor. accion = 'inicio' | 'guardarCorreo' | 'guardar' ... Devuelve una promesa. */
+function api(accion, datos){
+  var cuerpo = {}; for (var x in (datos||{})) cuerpo[x] = datos[x];
+  cuerpo.accion = accion; cuerpo.k = CLAVE;
+  var ctl = window.AbortController ? new AbortController() : null;
+  var t = ctl ? setTimeout(function(){ ctl.abort(); }, 45000) : null;
+  return fetch(API_URL, { method: 'POST', redirect: 'follow', cache: 'no-store', credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(cuerpo), signal: ctl ? ctl.signal : undefined })
+    .then(function(r){ if (!r.ok) throw new Error('Servidor respondió ' + r.status); return r.json(); })
+    .then(function(r){
+      if (t) clearTimeout(t);
+      if (r && r.codigo === 'clave') { try { localStorage.removeItem('yenny_k'); } catch(e) {} }
+      return r;
+    }, function(e){ if (t) clearTimeout(t); throw e; });
+}
+function pantallaError(t, sub){
+  document.getElementById('app').innerHTML = '<div class="centro"><h2>'+esc(t)+'</h2><p>'+esc(sub||'')+'</p>'+
+    '<button class="okB" style="max-width:320px" onclick="location.reload()">Intentar otra vez</button></div>';
+  document.getElementById('pos').textContent = 'Llamadas';
+}
+var TODOS = [], COLA = [], ACTUAL = null, RES = '', TIPO = '', MUDO = '', CAMBIO = false, CONF_CAN = false, CORREO = '', DETALLE = '', PARA = '';
+var CITAS_AMALIA = 0, MAX_AMALIA = 4;
+var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function toast(t, ms){ var d=document.createElement('div'); d.className='toast'; d.textContent=t;
+  document.body.appendChild(d); setTimeout(function(){ d.remove(); }, ms||2600); }
+function bonito(t){ var n=String(t||'').replace(/[^0-9]/g,''); if(n.length===11&&n[0]==='1') n=n.slice(1);
+  return n.length===10 ? '('+n.slice(0,3)+') '+n.slice(3,6)+'-'+n.slice(6) : String(t||''); }
+function dos(n){ return (n<10?'0':'')+n; }
+function iso(d){ return d.getFullYear()+'-'+dos(d.getMonth()+1)+'-'+dos(d.getDate()); }
+function legible(isoTxt){ var p=isoTxt.split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]);
+  return DIAS[d.getDay()]+' '+p[1]+'/'+p[2]+'/'+p[0]; }
+
+function cargar(){
+  if (!CLAVE){ pantallaError('Falta tu link', 'Abre el link que te mandó David por WhatsApp.'); return; }
+  if (!API_URL){ pantallaError('La app no está configurada', 'Avísale a David.'); return; }
+  api('inicio').then(function(r){
+    if (r.error){ pantallaError(r.error, 'Avísale a David.'); return; }
+    TODOS = r.lista;
+    CITAS_AMALIA = Number(r.citasAmaliaHoy) || 0; MAX_AMALIA = Number(r.maxAmalia) || 4;
+    COLA = TODOS.filter(function(c){ return c.enCola; });
+    ACTUAL = COLA[0] || null; pintar();
+    CORREO = r.correo || ''; document.getElementById('miCorreo').value = CORREO;
+    if (!CORREO) toast('Toca "Mi correo" y escribe tu Gmail para recibir los recordatorios.', 4500);
+  }, function(){
+    pantallaError('No se pudo conectar', 'Revisa tu señal o el wifi.');
+  });
+}
+cargar();
+
+function guardarCorreo(){
+  var v = document.getElementById('miCorreo').value.trim();
+  api('guardarCorreo', { correo: v }).then(function(r){
+    if (r.error){ toast(r.error); return; }
+    CORREO = r.correo; toast(CORREO ? 'Listo. Los recordatorios te llegan a ' + CORREO : 'Correo borrado.');
+    verPanel('correo');
+  }, function(){ toast('No se guardó. Revisa tu señal.'); });
+}
+
+/** Copia el número. Primero la forma de siempre; si el celular no deja, la moderna. */
+function copiar(t){
+  var ok = false;
+  try {
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, 99); ok = document.execCommand('copy'); ta.remove();
+  } catch(e) {}
+  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(t).then(function(){},function(){}); ok = true; }
+  return ok;
+}
+/** Botón Llamar: copia el número y abre Easify. Ahí Yenny pega y marca. */
+function d10(t){ var x=String(t||'').replace(/\D/g,''); return x.length===11&&x[0]==='1' ? x.slice(1) : x; }
+function llamarEasify(t){
+  copiar(d10(t));
+  toast('Copiado: ' + d10(t) + '. Abre la app de Easify y pégalo en el teclado.', 4000);
+}
+function soloCopiar(t){ copiar(d10(t)); toast('Número copiado: ' + bonito(t)); }
+
+function pintar(){
+  RES=''; TIPO=''; MUDO=''; CAMBIO=false; DETALLE=''; PARA='';
+  var pie = document.getElementById('pie');
+  var c = ACTUAL;
+  if (!c){
+    document.getElementById('pos').textContent = 'Listo';
+    document.getElementById('quedan').textContent = '';
+    pie.classList.add('oculto');
+    document.getElementById('app').innerHTML = '<div class="centro"><h2>Terminaste la lista de hoy</h2>'+
+      '<p>Si alguien te devuelve la llamada, búscalo con el botón Buscar.</p></div>';
+    window.scrollTo(0,0); return;
+  }
+  pie.classList.remove('oculto');
+  var enCola = COLA.indexOf(c);
+  document.getElementById('bAtras').disabled = (enCola <= 0);
+  document.getElementById('pos').textContent = enCola >= 0 ? (enCola+1)+' de '+COLA.length : 'Buscado';
+  document.getElementById('quedan').textContent = enCola >= 0 ? (COLA.length-enCola-1)+' después' : 'fuera de la cola';
+
+  var h = '';
+  if (c.leToca) h += '<div class="toca">Hoy le toca: pidió que la llamaran'+(c.horaVolver?' a las '+esc(c.horaVolver):'')+' (fecha '+esc(c.volver)+').</div>';
+  h += '<div class="card">';
+  h += '<div class="nombre">'+esc(c.nombre)+'</div>';
+  h += '<div class="donde">'+esc(c.direccion)+'<br>'+esc(c.ciudad)+' '+esc(c.zip)+(c.cuenta?' · cta '+esc(c.cuenta):'')+'</div>';
+  h += '<div class="chips">';
+  h += '<span class="'+(c.prioridad==='Alta'?'alta':'media')+'">'+esc(c.prioridad||'—')+'</span>';
+  if (c.hora) h += '<span class="gris1">'+esc(c.hora)+'</span>';
+  if (c.cMes) h += '<span class="cumple">Cumple: '+esc(MESES[Number(c.cMes)-1]||c.cMes)+' '+esc(c.cDia)+'</span>';
+  h += '</div>';
+  if (c._guardado) h += '<div class="yahecho" style="margin-top:12px">Ya guardaste una llamada de esta persona. Si te devolvió la llamada, puedes guardar otra.</div>';
+  if (c.descansa) h += '<div class="aviso" style="margin-top:12px"><b>Descansando hasta '+esc(c.descansa)+'.</b> No contestó 5 veces seguidas; ese día vuelve sola a la lista.</div>';
+  else if (Number(c.seguidos) >= 1) h += '<div class="aviso" style="margin-top:12px">Lleva '+esc(c.seguidos)+' sin contestar seguidas. A las 5 descansa una semana.</div>';
+  if (c.tel){
+    h += '<div class="numero">'+esc(bonito(c.tel))+'</div>';
+    h += '<button class="llamar" onclick="llamarEasify(\''+esc(c.tel)+'\')">Copiar número para Easify</button>';
+  } else {
+    h += '<div class="aviso">Esta persona no tiene teléfono.</div>';
+  }
+  if (c.otros) h += '<div class="donde" style="margin-top:10px">Otros: '+esc(c.otros)+'</div>';
+  h += '</div>';
+
+  if (c.ultLlamada || c.notas || c.frase){
+    var n = Number(c.intentos)||0;
+    h += '<details class="gris" open><summary>Historial · '+n+' intento'+(n===1?'':'s')+'</summary><div class="cuerpo">'+
+         (c.frase ? '<b>Dile: '+esc(c.frase)+'</b>\n\n' : '')+
+         (c.notas ? esc(c.notas).split('\n').map(function(l){ return '• '+l; }).join('\n') : 'Sin llamadas todavía.')+
+         '</div></details>';
+  }
+
+  h += '<div class="card"><div class="rot">Por qué la llamas</div><div class="porque">'+esc(c.porque||'—')+'</div>';
+  if (c.ref) h += '<div class="donde" style="margin-top:8px">Referida de: <b>'+esc(c.ref)+'</b></div>';
+  if (c.desde) h += '<div class="donde">Cliente desde: <b>'+esc(c.desde)+'</b></div>';
+  if (c.ultVisita) h += '<div class="donde">Última visita: <b>'+esc(c.ultVisita)+'</b></div>';
+  if (c.durable) h += '<div class="aviso">'+esc(c.durable)+'</div>';
+  h += '</div>';
+
+  h += '<div class="card"><div class="rot">Lee esto tal cual</div>';
+  h += '<div class="lee"><span class="prod">'+esc(c.prod)+'</span>'+esc(c.lee)+'</div>';
+  if (c.nopega){
+    h += '<div class="rot" style="margin-top:16px">Si no pega, entonces</div>';
+    h += '<div class="lee">'+esc(c.nopega)+'</div>';
+  }
+  h += '</div>';
+
+  if (c.nomenc) h += '<details class="rojo"><summary>NO lo menciones tú — toca para leer</summary><div class="cuerpo">'+esc(c.nomenc)+'</div></details>';
+  if (c.compro) h += '<details class="gris"><summary>Todo lo que compró</summary><div class="cuerpo">'+esc(c.compro)+'</div></details>';
+
+  h += '<div class="card"><div class="rot2">¿Qué pasó en la llamada?</div><div class="ops">';
+  h += '<div class="op si" data-r="agendo" onclick="pick(this)">Agendó cita</div>';
+  h += '<div class="op" data-r="no_contesto" onclick="pick(this)">No contestó</div>';
+  h += '<div class="op" data-r="seguimiento" onclick="pick(this)">Volver a llamar</div>';
+  h += '<div class="op" data-r="contesto" onclick="pick(this)">Contestó, nada más</div>';
+  h += '<div class="op" data-r="no_interesa" onclick="pick(this)">No le interesa</div>';
+  h += '<div class="op" data-r="numero_malo" onclick="pick(this)">Número malo</div>';
+  h += '<div class="op" data-r="no_llamar" onclick="pick(this)">Pidió que no llamemos</div>';
+  if (c.cita) {
+    h += '<div class="op" data-r="cambio" onclick="pick(this)" style="grid-column:1/-1">Cambió día u hora de la cita ('+esc(c.cita)+')</div>';
+    h += '<div class="op rojo" data-r="cancelo" onclick="pick(this)" style="grid-column:1/-1">Canceló, no sabe cuándo</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="zona-vol oculto" id="zNoC" style="background:#F4F6F8;border-color:#C6D3DE">';
+  h += '<label style="margin-top:0">¿Qué pasó al marcar?</label><div class="rap">';
+  h += '<div class="op" data-x="Dejé mensaje de voz" onclick="pickX(this)">Dejé mensaje de voz</div>';
+  h += '<div class="op" data-x="No tenía buzón" onclick="pickX(this)">No tenía buzón</div>';
+  h += '<div class="op" data-x="Buzón lleno" onclick="pickX(this)">Buzón lleno</div>';
+  h += '<div class="op" data-x="Colgó" onclick="pickX(this)">Colgó</div>';
+  h += '</div>';
+  h += '<label style="display:flex;align-items:center;gap:10px;font-size:17px"><input type="checkbox" id="texto" style="width:26px;height:26px;margin:0"> Le mandé texto</label>';
+  h += '</div>';
+
+  h += '<div class="zona-cita oculto" id="zCita">';
+  var sug = CITAS_AMALIA < MAX_AMALIA ? 'Amalia' : 'David';
+  h += '<label style="margin-top:0">¿Para quién es la cita?</label>';
+  h += '<div class="donde" style="margin-bottom:8px">Citas que agendaste hoy para Amalia: <b>'+CITAS_AMALIA+' de '+MAX_AMALIA+'</b>'+
+       (sug==='Amalia' ? ' · te sugiero Amalia' : ' · Amalia ya tiene sus '+MAX_AMALIA+', te sugiero David')+'</div>';
+  h += '<div class="ops">';
+  h += '<div class="op" data-p="Amalia" onclick="pickP(this)">Amalia</div>';
+  h += '<div class="op" data-p="David" onclick="pickP(this)">David</div>';
+  h += '</div>';
+  h += '<label>¿Qué día es la cita?</label><input type="date" id="fCita">';
+  h += '<label>¿A qué hora? <b style="color:#B3261E">(hora de California)</b></label><select id="hCita" onchange="horaVE(\'hCita\',\'fCita\',\'veCita\')">'+opcHoras('Escoge la hora')+'</select><div id="veCita" style="font-size:14px;color:#5B6B7B;margin-top:4px"></div>';
+  h += '<label>¿Sigue viviendo en '+esc(c.direccion)+', '+esc(c.ciudad)+'? — pregúntalo siempre</label><div class="ops">';
+  h += '<div class="op" data-m="si" onclick="pickM(this)">Sí, ahí mismo</div><div class="op" data-m="no" onclick="pickM(this)">No, se mudó</div></div>';
+  h += '<div class="oculto" id="zMudo"><label>Dirección nueva (calle y número)</label><input id="nDir" placeholder="Ej.: 1234 Main St">';
+  h += '<label>Ciudad</label><input id="nCiudad" placeholder="Ej.: Riverside"><label>ZIP</label><input id="nZip" inputmode="numeric" maxlength="5" placeholder="92503"></div>';
+  h += '<label>¿Casa o apartamento? — pregúntalo siempre</label><div class="ops">';
+  h += '<div class="op" data-t="casa" onclick="pickT(this)">Casa</div><div class="op" data-t="apartamento" onclick="pickT(this)">Apartamento</div>';
+  h += '<div class="op" data-t="mobile_home" onclick="pickT(this)">Mobile home</div><div class="op" data-t="condominio" onclick="pickT(this)">Condominio</div></div>';
+  h += '<div class="oculto" id="zApto"><label>Número y edificio</label><input id="apto" placeholder="Ej.: 214, edificio C. Código del portón 1234"></div>';
+  h += '<label>¿Quién va a estar en la casa?</label><input id="recibe" placeholder="Su nombre">';
+  h += '</div>';
+
+  h += '<div class="zona-vol oculto" id="zVol">';
+  h += '<label style="margin-top:0">¿Cuándo le vuelves a marcar?</label><div class="rap">';
+  h += '<div class="op" data-d="1" onclick="rapido(this)">Mañana</div>';
+  h += '<div class="op" data-d="7" onclick="rapido(this)">En 1 semana</div>';
+  h += '<div class="op" data-d="15" onclick="rapido(this)">En 15 días</div>';
+  h += '<div class="op" data-d="mes" onclick="rapido(this)">En 1 mes</div>';
+  h += '<div class="op" data-d="otra" onclick="rapido(this)" style="grid-column:1/-1">Otra fecha</div>';
+  h += '</div>';
+  h += '<div class="oculto" id="zOtra"><label>Escoge la fecha</label><input type="date" id="fVol" onchange="mostrarFecha()"></div>';
+  h += '<div class="fechaLista" id="fechaTxt"></div>';
+  h += '<label>¿A qué hora? <span style="font-weight:400;color:#5B6B7B">(opcional, hora de California)</span></label><select id="hVol" onchange="horaVE(\'hVol\',\'fVol\',\'veVol\')">'+opcHoras('Sin hora')+'</select><div id="veVol" style="font-size:14px;color:#5B6B7B;margin-top:4px"></div>';
+  h += '<div class="aviso">Se guarda en la hoja y en el calendario "Llamadas Yenny". Ese día sale de primera en tu lista.</div>';
+  h += '</div>';
+
+  h += '<label>¿Qué pasó? Escríbelo con tus palabras</label>';
+  h += '<textarea id="notas" placeholder="Lo que te dijo, cómo se oía, lo que quedaron."></textarea>';
+  h += '<label>Frase para decirle la próxima vez <span style="font-weight:400;color:#5B6B7B">(opcional)</span></label>';
+  h += '<input id="prox" placeholder="La última vez quedamos en...">';
+  h += '<label>Algo que siga siendo cierto en un año <span style="font-weight:400;color:#5B6B7B">(opcional)</span></label>';
+  h += '<input id="durable" placeholder="Trabaja de noche. El esposo no quiere Royal.">';
+
+  h += '<div class="zona-cum"><label style="margin-top:0">Cumpleaños (si lo dice) <span style="font-weight:400;color:#5B6B7B">— para mandarle un detalle</span></label>';
+  h += '<div class="dos"><select id="cMes"><option value="">Mes</option>';
+  for (var m=1;m<=12;m++) h += '<option value="'+m+'"'+(String(c.cMes)===String(m)?' selected':'')+'>'+MESES[m-1]+'</option>';
+  h += '</select><select id="cDia"><option value="">Día</option>';
+  for (var dd=1;dd<=31;dd++) h += '<option value="'+dd+'"'+(String(c.cDia)===String(dd)?' selected':'')+'>'+dd+'</option>';
+  h += '</select></div></div>';
+  h += '</div>';
+
+  document.getElementById('app').innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+function pick(el){
+  [].forEach.call(el.parentNode.querySelectorAll('.op'), function(o){ o.classList.remove('on'); });
+  el.classList.add('on'); RES = el.getAttribute('data-r'); CAMBIO = false;
+  if (RES === 'cambio') { RES = 'agendo'; CAMBIO = true; prellenarCita(); }
+  document.getElementById('zCita').classList.toggle('oculto', RES !== 'agendo');
+  document.getElementById('zVol').classList.toggle('oculto', RES !== 'seguimiento' && RES !== 'cancelo');
+  document.getElementById('zNoC').classList.toggle('oculto', RES !== 'no_contesto');
+  if (RES === 'agendo' && !PARA){
+    var sug = CITAS_AMALIA < MAX_AMALIA ? 'Amalia' : 'David';
+    var b = document.querySelector('#zCita .op[data-p="'+sug+'"]'); if (b) pickP(b);
+  }
+}
+/** ¿Para quién es la cita? Se marca sola la sugerida al abrir "Agendó cita"; Yenny la puede cambiar. */
+function pickP(el){
+  [].forEach.call(el.parentNode.querySelectorAll('.op'), function(o){ o.classList.remove('on'); });
+  el.classList.add('on'); PARA = el.getAttribute('data-p');
+}
+/** Opciones de "No contestó": una sola, se puede quitar tocándola otra vez. */
+function pickX(el){
+  var on = el.classList.contains('on');
+  [].forEach.call(el.parentNode.querySelectorAll('.op'), function(o){ o.classList.remove('on'); });
+  if (!on) el.classList.add('on');
+  DETALLE = on ? '' : el.getAttribute('data-x');
+}
+function prellenarCita(){
+  var c = ACTUAL; PARA = c.citaPara || '';
+  var q = function(sel){ var e = document.querySelector(sel); if (e) e.click(); };
+  if (PARA) q('#zCita .op[data-p="'+PARA+'"]');
+  q('#zCita .op[data-m="si"]');
+  if (c.vivienda) q('#zCita .op[data-t="'+c.vivienda+'"]');
+  var a = document.getElementById('apto'); if (a && c.apto) a.value = c.apto;
+  var r = document.getElementById('recibe'); if (r && c.recibe) r.value = c.recibe;
+}
+function pickM(el){
+  MUDO = el.getAttribute('data-m');
+  el.parentNode.querySelectorAll('.op').forEach(function(x){ x.classList.toggle('on', x===el); });
+  document.getElementById('zMudo').classList.toggle('oculto', MUDO !== 'no');
+}
+function pickT(el){
+  [].forEach.call(el.parentNode.querySelectorAll('.op'), function(o){ o.classList.remove('on'); });
+  el.classList.add('on'); TIPO = el.getAttribute('data-t');
+  document.getElementById('zApto').classList.toggle('oculto', TIPO !== 'apartamento' && TIPO !== 'condominio');
+}
+/** Botones rápidos: ponen la fecha sola. "Otra fecha" abre el calendario del celular. */
+function rapido(el){
+  [].forEach.call(el.parentNode.querySelectorAll('.op'), function(o){ o.classList.remove('on'); });
+  el.classList.add('on');
+  var v = el.getAttribute('data-d'), f = document.getElementById('fVol');
+  document.getElementById('zOtra').classList.toggle('oculto', v !== 'otra');
+  if (v === 'otra'){ f.value = ''; mostrarFecha(); f.focus(); return; }
+  var d = new Date();
+  if (v === 'mes') d.setMonth(d.getMonth()+1); else d.setDate(d.getDate()+Number(v));
+  f.value = iso(d); mostrarFecha();
+}
+function mostrarFecha(){
+  var v = val('fVol');
+  document.getElementById('fechaTxt').textContent = v ? 'Le vuelves a marcar el ' + legible(v) : '';
+}
+/** Horas cada 30 min, 8:00 AM a 8:30 PM (hora de California). Valor "HH:MM" en 24 h. */
+function opcHoras(vacio){
+  var o='<option value="">'+vacio+'</option>';
+  for (var m=8*60; m<=20*60+30; m+=30){
+    var h=Math.floor(m/60), mi=m%60, v=('0'+h).slice(-2)+':'+('0'+mi).slice(-2);
+    o+='<option value="'+v+'">'+((h%12)||12)+':'+('0'+mi).slice(-2)+(h<12?' AM':' PM')+'</option>';
+  }
+  return o;
+}
+function horaVE(hId,fId,oId){
+  var h=val(hId), o=document.getElementById(oId); if(!o) return;
+  if(!h){ o.textContent=''; return; }
+  var f=val(fId)||new Date().toISOString().slice(0,10);
+  var t=new Date(f+'T12:00:00Z');
+  function off(z){ var p=new Intl.DateTimeFormat('en-US',{timeZone:z,hour:'numeric',hourCycle:'h23'}).format(t); return parseInt(p,10)-12; }
+  var dif=off('America/Caracas')-off('America/Los_Angeles');
+  var hh=parseInt(h.split(':')[0],10)+dif, mm=h.split(':')[1];
+  var x=((hh%24)+24)%24, ap=x<12?'AM':'PM', h12=x%12||12;
+  o.textContent='En California: '+(((parseInt(h,10))%12)||12)+':'+mm+(parseInt(h,10)<12?' AM':' PM')+' · En Venezuela serían las '+h12+':'+mm+' '+ap+(hh>=24?' (día siguiente)':'');
+}
+function val(id){ var e=document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function guardar(){
+  if (!RES){ toast('Primero dime qué pasó en la llamada.'); return; }
+  var notas = val('notas');
+  if (RES === 'agendo'){
+    if (!PARA){ toast('Falta decir si la cita es para Amalia o para David.'); return; }
+    if (!val('fCita')){ toast('Falta el día de la cita.'); return; }
+    if (!val('hCita')){ toast('Falta la hora de la cita.'); return; }
+    if (!MUDO){ toast('Falta preguntar si sigue viviendo ahí.'); return; }
+    if (MUDO==='no' && (!val('nDir') || !val('nCiudad') || !/^\d{5}$/.test(val('nZip')))){ toast('Falta la dirección nueva completa (calle, ciudad y ZIP de 5 números).'); return; }
+    if (!TIPO){ toast('Falta preguntar si es casa o apartamento.'); return; }
+    if ((TIPO==='apartamento'||TIPO==='condominio') && !val('apto')){ toast('Falta el número de apartamento.'); return; }
+    if (!val('recibe')){ toast('Falta quién va a recibir la visita.'); return; }
+  }
+  if (RES === 'agendo' && MUDO === 'no') notas = (notas ? notas + ' · ' : '') + 'Se mudó. Antes: ' + ACTUAL.direccion + ', ' + ACTUAL.ciudad + ' ' + ACTUAL.zip;
+  if (RES === 'cancelo' && !CONF_CAN){ CONF_CAN = true; toast('¿Seguro? Se borra la cita de ' + (ACTUAL.citaPara || 'la persona') + ' y le llega el aviso. Toca Guardar otra vez para confirmar.', 6000); setTimeout(function(){ CONF_CAN = false; }, 8000); return; }
+  CONF_CAN = false;
+  if ((RES === 'seguimiento' || RES === 'cancelo') && !val('fVol')){ toast('Escoge cuándo le vuelves a marcar.'); return; }
+  if (!notas && RES !== 'no_contesto'){ toast('Escribe aunque sea una línea de lo que pasó.'); return; }
+  if (val('cDia') && !val('cMes')){ toast('Falta el mes del cumpleaños.'); return; }
+
+  var b = document.getElementById('bGuardar'); b.disabled = true; b.textContent = 'Guardando…';
+  var c = ACTUAL;
+  api('guardar', {
+      id: c.id, resultado: RES, notas: notas,
+      detalle: RES === 'no_contesto' ? DETALLE : '',
+      texto: RES === 'no_contesto' && document.getElementById('texto').checked,
+      volver_el: (RES === 'seguimiento' || RES === 'cancelo') ? val('fVol') : '', hora_volver: (RES === 'seguimiento' || RES === 'cancelo') ? val('hVol') : '',
+      fecha_cita: val('fCita'), hora_cita: val('hCita'),
+      tipo_vivienda: TIPO, apto: val('apto'), nueva_dir: (RES==='agendo'&&MUDO==='no')?val('nDir'):'', nueva_ciudad: (RES==='agendo'&&MUDO==='no')?val('nCiudad'):'', nueva_zip: (RES==='agendo'&&MUDO==='no')?val('nZip'):'', quien_recibe: val('recibe'), cita_para: RES === 'agendo' ? PARA : '', cambio: CAMBIO,
+      frase: val('prox'), durable: val('durable'), cumple_mes: val('cMes'), cumple_dia: val('cDia')
+    }).then(function(r){
+      b.disabled = false; b.textContent = 'Guardar';
+      if (r.error){ toast('No se guardó: ' + r.error, 5000); return; }
+      var msg = r.cita ? 'Guardado. Cita anotada.' : 'Guardado.';
+      if (r.calendario === 'en_calendario') msg = 'Guardado y puesto en el calendario.';
+      else if (r.calendario === 'sin_correo') msg = 'Guardado en el calendario. Escribe tu correo en "Mi correo" para que te llegue el aviso.';
+      else if (String(r.calendario||'').indexOf('error') === 0) msg = 'Guardado en la hoja, pero no en el calendario. Avísale a David.';
+      if (r.descansa) msg = 'Guardado. 5 sin contestar: descansa hasta ' + r.descansa + '.';
+      if (r.citaCal === 'ok_Amalia') { if (!CAMBIO) CITAS_AMALIA++; msg = 'Cita para Amalia en el calendario (' + CITAS_AMALIA + ' de ' + MAX_AMALIA + ' hoy).'; }
+      else if (r.citaCal === 'ok_David') msg = 'Cita para David en el calendario.';
+      else if (r.citaCal === 'cancelada') { msg = 'Cita cancelada y borrada del calendario.'; c.cita=''; }
+      else if (String(r.citaCal||'').indexOf('error') === 0) msg = 'Cita guardada en la hoja, pero no en el calendario. Avísale a David.';
+      toast(msg, 4000);
+      c._guardado = true; c.intentos = String((Number(c.intentos)||0)+1);
+      if (r.historial) { c.notas = r.historial; c.ultLlamada = 'hoy'; }
+      c.seguidos = String(r.seguidos || 0); c.descansa = r.descansa || '';
+      if (RES === 'agendo') {                      // que los botones de cita salgan sin recargar
+        c.cita = PARA + ' ' + val('fCita') + ' ' + val('hCita'); c.citaPara = PARA;
+        c.vivienda = TIPO; c.apto = val('apto'); c.recibe = val('recibe');
+        if (MUDO === 'no') { c.direccion = val('nDir'); c.ciudad = val('nCiudad'); c.zip = val('nZip'); }
+      }
+      if (RES === 'cancelo') { if (c.citaPara === 'Amalia' && CITAS_AMALIA > 0) CITAS_AMALIA--; c.cita = ''; c.citaPara = ''; }
+      if (val('prox')) c.frase = val('prox');
+      if (val('cMes')) { c.cMes = val('cMes'); c.cDia = val('cDia'); }
+      siguiente();
+    }, function(){
+      b.disabled = false; b.textContent = 'Guardar';
+      toast('No sé si se guardó (sin señal). Revisa el historial antes de guardar otra vez.', 6000);
+    });
+}
+
+function siguiente(){
+  var i = COLA.indexOf(ACTUAL);
+  ACTUAL = (i >= 0) ? (COLA[i+1] || null) : (COLA[0] || null);
+  pintar();
+}
+function mover(paso){
+  var i = COLA.indexOf(ACTUAL);
+  if (i < 0) { ACTUAL = COLA[0] || null; pintar(); return; }
+  var n = i + paso;
+  if (n < 0 || n > COLA.length) return;
+  ACTUAL = COLA[n] || null; pintar();
+}
+
+function verPanel(id){
+  var otro = id === 'buscador' ? 'correo' : 'buscador';
+  document.getElementById(otro).classList.add('oculto');
+  var b = document.getElementById(id); b.classList.toggle('oculto');
+  if (!b.classList.contains('oculto')) document.getElementById(id === 'buscador' ? 'qBuscar' : 'miCorreo').focus();
+}
+/** Cuando le devuelven la llamada: nombre o últimos dígitos. Busca en TODA la lista, no solo en la cola. */
+function buscar(){
+  var q = document.getElementById('qBuscar').value.trim().toLowerCase();
+  var caja = document.getElementById('resultados');
+  if (q.length < 2){ caja.innerHTML=''; return; }
+  var soloNum = q.replace(/[^0-9]/g,'');
+  var hits = [];
+  for (var i=0; i<TODOS.length && hits.length<12; i++){
+    var c = TODOS[i];
+    var tels = (String(c.tel)+' '+String(c.otros)).replace(/[^0-9]/g,'');
+    var okNum = soloNum.length >= 3 && tels.indexOf(soloNum) >= 0;
+    if (String(c.nombre).toLowerCase().indexOf(q) >= 0 || okNum) hits.push(i);
+  }
+  if (!hits.length){ caja.innerHTML = '<div class="rB"><small>Nadie con eso.</small></div>'; return; }
+  caja.innerHTML = hits.map(function(i){ var c = TODOS[i];
+    return '<div class="rB" onclick="irA('+i+')"><b>'+esc(c.id)+' · '+esc(c.nombre)+'</b>'+
+           '<small>'+esc(c.ciudad)+' · '+esc(bonito(c.tel))+(c.resultado?' · '+esc(c.resultado):'')+'</small></div>';
+  }).join('');
+}
+function irA(i){
+  ACTUAL = TODOS[i];
+  document.getElementById('buscador').classList.add('oculto');
+  document.getElementById('qBuscar').value = ''; document.getElementById('resultados').innerHTML = '';
+  pintar();
+}
+if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>
