@@ -38,4 +38,4 @@ id, nombre, apellido, telefono, otros_telefonos, direccion, ciudad, zip, cuenta,
 
 ## Historial
 - **12/09/2026 — v7.** El aviso "Su última cita fue a las…" salía de `mejor_hora`, un texto fijo de visitas viejas. Ahora sale de la cita más reciente del historial (`horaUltimaCita_`) y muestra la hora y la fecha. Si no hay citas en el historial, queda `mejor_hora`. Antes, a mano: Carlos Tuchin (Y0196, fila 170) → 5:30 pm y Eulalia Anselmo (Y0141, fila 121) → 6:30 pm. Se guardó el código en el repo y se creó este CONTEXTO.
-- Nota: config.js usa la URL que termina en …Be3ZJrZfcdYzekevQ/exec. Hay otra anotada que termina en …GbAAeJpg/exec; falta que David confirme cuál está activa.
+- 12/09/2026: David publicó la v7 y quedó probada (Carlos muestra "5:30 pm (12/08)"). La URL activa es la de config.js (…Be3ZJrZfcdYzekevQ/exec).
